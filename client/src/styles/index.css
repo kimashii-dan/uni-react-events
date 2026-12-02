@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+:root {
+  --neutral-hue: 80;
+  --neutral-chroma: 0.01;
+
+  --background: oklch(0.92 var(--neutral-chroma) var(--neutral-hue));
+  --foreground: oklch(0.4 0.015 260);
+  --card: oklch(0.95 0.008 var(--neutral-hue));
+  --card-foreground: var(--foreground);
+  --border: oklch(0.82 0.012 var(--neutral-hue));
+  --muted: oklch(0.88 var(--neutral-chroma) var(--neutral-hue));
+  --muted-foreground: oklch(0.58 0.02 260);
+  --primary: oklch(0.65 0.16 260);
+  --primary-foreground: var(--card);
+  --secondary: oklch(0.82 0.04 260);
+  --secondary-foreground: var(--foreground);
+  --accent: oklch(0.68 0.15 160);
+  --accent-foreground: var(--card);
+  --destructive: oklch(0.62 0.16 25);
+  --destructive-foreground: var(--card);
+  --warning: oklch(0.75 0.15 85);
+  --warning-foreground: oklch(0.25 0.02 85);
+  --highlight: oklch(0 0 0);
+  --glass-bg: rgba(240, 235, 225, 0.35);
+  --glass-shadow: rgba(100, 90, 80, 0.15);
+
+  --shadow-sm: inset 0 1px 2px #ffffff30, 0 1px 2px #00000030, 0 2px 4px #00000015;
+  --shadow-base: inset 0 1px 2px #ffffff50, 0 2px 4px #00000030, 0 4px 8px #00000015;
+  --shadow-lg: inset 0 1px 2px #ffffff70, 0 4px 6px #00000030, 0 6px 10px #00000015;
+  --shadow-inset-soft: inset 2px 2px 5px #00000025, inset -2px -2px 5px #ffffff20;
+  --shadow-inset-medium: inset 2px 2px 5px #00000040, inset -2px -2px 5px #ffffff20;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --neutral-hue: 260;
+    --neutral-chroma: 0.015;
+
+    --background: oklch(0.28 var(--neutral-chroma) var(--neutral-hue));
+    --foreground: oklch(0.8 0.01 var(--neutral-hue));
+    --card: oklch(0.32 0.018 var(--neutral-hue));
+    --card-foreground: var(--foreground);
+    --border: oklch(0.42 0.02 var(--neutral-hue));
+    --muted: oklch(0.38 0.02 var(--neutral-hue));
+    --muted-foreground: oklch(0.68 0.015 var(--neutral-hue));
+    --primary: oklch(0.68 0.18 260);
+    --primary-foreground: oklch(0.25 0.015 260);
+    --secondary: oklch(0.42 0.06 260);
+    --secondary-foreground: var(--foreground);
+    --accent: oklch(0.66 0.16 160);
+    --accent-foreground: oklch(0.25 0.015 260);
+    --destructive: oklch(0.64 0.18 25);
+    --destructive-foreground: oklch(0.25 0.015 260);
+    --warning: oklch(0.78 0.15 85);
+    --warning-foreground: oklch(0.25 0.02 85);
+    --highlight: oklch(1 0 0);
+    --glass-bg: rgba(40, 45, 55, 0.4);
+    --glass-shadow: rgba(0, 0, 0, 0.3);
+
+    --shadow-inset-soft: inset 2px 2px 4px #00000035, inset -2px -2px 4px #ffffff08;
+    --shadow-inset-medium: inset 2px 2px 5px #00000060, inset -2px -2px 5px #ffffff10;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-highlight: var(--highlight);
+  --color-glass: var(--glass-bg);
+  --color-glass-shadow: var(--glass-shadow);
+  --font-main: "Manrope", sans-serif;
+  --font-nice: "Playfair Display", serif;
+  --shadow-sm: var(--shadow-sm);
+  --shadow-base: var(--shadow-base);
+  --shadow-lg: var(--shadow-lg);
+  --inset-shadow-soft: var(--shadow-inset-soft);
+  --inset-shadow-medium: var(--shadow-inset-medium);
+  --breakpoint-xs: 500px;
+}
+
+@layer base {
+  body {
+    @apply m-0 min-h-screen bg-background text-foreground font-main;
+  }
+
+  button,
+  a,
+  select,
+  input[type="checkbox"] {
+    @apply cursor-pointer;
+  }
+
+  ::placeholder {
+    @apply text-muted-foreground font-normal;
+  }
+}
+
+@layer components {
+  .page-layout {
+    @apply mx-auto flex w-full max-w-11/12 flex-col gap-8 py-6 md:max-w-10/12;
+  }
+
+  .page-title {
+    @apply font-nice text-3xl font-normal italic md:text-5xl;
+  }
+
+  .card {
+    @apply rounded-xl border border-border bg-card text-card-foreground shadow-sm;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 font-semibold shadow-base transition-all duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground;
+  }
+
+  .btn-danger {
+    @apply bg-destructive text-destructive-foreground;
+  }
+
+  .btn-outline {
+    @apply border-2 border-border bg-transparent shadow-none;
+  }
+
+  .field {
+    @apply flex w-full flex-col items-start gap-2;
+  }
+
+  .input {
+    @apply w-full rounded-md border border-border bg-card p-2 font-normal text-foreground inset-shadow-soft outline-none focus:border-primary aria-invalid:border-destructive;
+  }
+
+  .badge {
+    @apply inline-block rounded-full px-2 py-0.5 text-xs font-semibold;
+  }
+}
