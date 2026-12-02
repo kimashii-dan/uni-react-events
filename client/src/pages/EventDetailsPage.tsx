@@ -75,7 +75,16 @@ export default function EventDetailsPage() {
   } else if (past) {
     panel = <p className="text-muted-foreground">This event has ended. Registration is closed.</p>;
   } else if (soldOut) {
-    panel = <p className="font-medium text-destructive">Sold out. No seats left.</p>;
+    panel = (
+      <div className="flex flex-col gap-2">
+        {actionError && (
+          <p role="alert" className="text-sm text-destructive">
+            {actionError}
+          </p>
+        )}
+        <p className="font-medium text-destructive">Sold out. No seats left.</p>
+      </div>
+    );
   } else if (status === 'guest') {
     panel = (
       <p>
@@ -116,7 +125,7 @@ export default function EventDetailsPage() {
             {past && <span className="badge bg-muted text-muted-foreground">Ended</span>}
           </div>
           <h1 className="page-title">{event.title}</h1>
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
             {details.map((item) => (
               <div key={item.label}>
                 <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{item.label}</dt>

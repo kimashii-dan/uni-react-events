@@ -37,8 +37,12 @@ export const eventsService = {
 const priceFormat = new Intl.NumberFormat('en-US');
 const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+export function formatAmount(amount: number) {
+  return `${priceFormat.format(amount)} ₸`;
+}
+
 export function formatPrice(price: number) {
-  return price === 0 ? 'Free' : `${priceFormat.format(price)} ₸`;
+  return price === 0 ? 'Free' : formatAmount(price);
 }
 
 export function formatDateTime(iso: string) {

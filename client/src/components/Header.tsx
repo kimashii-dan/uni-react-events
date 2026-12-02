@@ -24,7 +24,7 @@ export default function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-20 flex w-full justify-center py-4">
+    <header className="z-20 flex w-full justify-center py-4 md:sticky md:top-0">
       <nav
         aria-label="Main"
         className="flex w-11/12 flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border border-border bg-glass px-5 py-3 shadow-lg backdrop-blur-md md:w-10/12"

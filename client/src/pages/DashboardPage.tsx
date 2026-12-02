@@ -5,7 +5,7 @@ import Loader from '../components/Loader';
 import StatCard from '../components/StatCard';
 import { useAuth } from '../hooks/useAuth';
 import { useFetch } from '../hooks/useFetch';
-import { formatPrice } from '../services/eventsService';
+import { formatAmount } from '../services/eventsService';
 import { statsService } from '../services/statsService';
 
 export default function DashboardPage() {
@@ -32,11 +32,11 @@ export default function DashboardPage() {
         <Loader />
       ) : (
         <>
-          <section aria-label="Statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <section aria-label="Statistics" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <StatCard label="Total events" value={stats.totalEvents} hint="In the catalogue" />
             <StatCard label="Upcoming events" value={stats.upcomingEvents} hint="Not started yet" />
             <StatCard label="My tickets" value={stats.myTickets} hint="Across all registrations" />
-            <StatCard label="My spending" value={formatPrice(stats.mySpent)} hint="Tickets × price" />
+            <StatCard label="My spending" value={formatAmount(stats.mySpent)} hint="Tickets × price" />
           </section>
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <BarChart title="Events by category" data={charts.byCategory} />

@@ -63,9 +63,9 @@ export default function ProfilePage() {
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {visibleFavorites.map((f) => (
               <li key={f.id} className="card flex items-center gap-4 overflow-hidden pr-4">
-                <img src={f.event.imageUrl} alt="" loading="lazy" className="h-24 w-32 shrink-0 bg-muted object-cover" />
+                <img src={f.event.imageUrl} alt="" loading="lazy" className="h-24 w-24 shrink-0 bg-muted object-cover sm:w-32" />
                 <div className="flex min-w-0 flex-1 flex-col gap-1 py-3">
-                  <Link to={`/events/${f.event.id}`} className="truncate font-medium hover:text-primary">
+                  <Link to={`/events/${f.event.id}`} className="line-clamp-2 font-medium hover:text-primary">
                     {f.event.title}
                   </Link>
                   <p className="text-sm text-muted-foreground">{formatDateTime(f.event.startsAt)}</p>

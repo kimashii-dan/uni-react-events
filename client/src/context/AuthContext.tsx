@@ -30,11 +30,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return token ? { user: null, token, status: 'loading' } : GUEST;
   });
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const token = storage.getToken();
     if (!token) return;
     let active = true;
+    const retry = () => setAttempt((n) => n + 1);
     authService
       .me()
       .then(({ user }) => {
@@ -43,13 +45,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .catch((err: unknown) => {
         if (!active) return;
         if (err instanceof ApiError && err.status === 401) storage.clearToken();
-        else setError(err instanceof Error ? err.message : 'Could not restore your session');
+        else {
+          setError(err instanceof Error ? err.message : 'Could not restore your session');
+          window.addEventListener('online', retry, { once: true });
+        }
         setState(GUEST);
       });
     return () => {
       active = false;
+      window.removeEventListener('online', retry);
     };
-  }, []);
+  }, [attempt]);
 
   const authenticate = useCallback(async (action: () => Promise<AuthResponse>) => {
     setError(null);
