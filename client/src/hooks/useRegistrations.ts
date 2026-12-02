@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useAuth } from './useAuth';
 import { useFetch } from './useFetch';
 import { registrationsService, type CreateRegistrationInput, type UpdateRegistrationInput } from '../services/registrationsService';
@@ -18,6 +18,7 @@ export function useRegistrations() {
     registrationsService.list(signal),
   );
   const [action, setAction] = useState<ActionState>(IDLE);
+  const totalTickets = useMemo(() => (data ?? []).reduce((sum, r) => sum + r.tickets, 0), [data]);
 
   const run = useCallback(
     async (operation: () => Promise<unknown>, successMessage: string) => {
@@ -53,6 +54,7 @@ export function useRegistrations() {
 
   return {
     registrations: data ?? [],
+    totalTickets,
     loaded: data !== null,
     loading,
     error,

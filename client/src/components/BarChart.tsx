@@ -1,8 +1,9 @@
 import { Link } from 'react-router';
+import type { BarDatum } from '../services/statsService';
 
 interface BarChartProps {
   title: string;
-  data: { label: string; value: number; to: string }[];
+  data: BarDatum[];
 }
 
 export default function BarChart({ title, data }: BarChartProps) {

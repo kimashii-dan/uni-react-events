@@ -9,7 +9,7 @@ import { useRegistrations } from '../hooks/useRegistrations';
 import { formatDateTime, formatPrice, isPast } from '../services/eventsService';
 
 export default function RegistrationsPage() {
-  const { registrations, loaded, loading, error, reload, pending, actionError, success, update, remove, clearMessages } =
+  const { registrations, totalTickets, loaded, loading, error, reload, pending, actionError, success, update, remove, clearMessages } =
     useRegistrations();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
@@ -34,8 +34,6 @@ export default function RegistrationsPage() {
     await remove(id);
     setConfirmingId(null);
   }
-
-  const totalTickets = registrations.reduce((sum, r) => sum + r.tickets, 0);
 
   return (
     <div className="page-layout">

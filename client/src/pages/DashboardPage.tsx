@@ -6,19 +6,13 @@ import StatCard from '../components/StatCard';
 import { useAuth } from '../hooks/useAuth';
 import { useFetch } from '../hooks/useFetch';
 import { formatAmount } from '../services/eventsService';
-import { statsService } from '../services/statsService';
+import { statsService, toChartData } from '../services/statsService';
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const { data: stats, error, reload } = useFetch(user ? `stats:${user.id}` : null, (signal) => statsService.get(signal));
 
-  const charts = useMemo(() => {
-    if (!stats) return null;
-    return {
-      byCategory: stats.byCategory.map((c) => ({ label: c.category, value: c.count, to: `/events?category=${c.category}` })),
-      byCity: stats.byCity.map((c) => ({ label: c.city, value: c.count, to: `/events?city=${c.city}` })),
-    };
-  }, [stats]);
+  const charts = useMemo(() => (stats ? toChartData(stats) : null), [stats]);
 
   return (
     <div className="page-layout">
