@@ -91,12 +91,9 @@ The seed is idempotent: if events already exist, it does nothing.
 - `venue`
 - `format`: `offline` or `online`
 - `startsAt` (DateTime)
-- `durationHours` (Int)
 - `price` (Int, KZT, 0 = free)
 - `capacity` (Int)
 - `seatsTaken` (Int, default 0)
-- `ageLimit`: one of 0, 12, 16, 18
-- `organizer`
 - `imageUrl`: use `https://picsum.photos/seed/<id>/800/450`
 - `createdAt`
 
@@ -111,7 +108,6 @@ Seed data:
 - `userId`
 - `eventId`
 - `tickets` (Int, 1–5)
-- `attendeeName`
 - `note` (optional)
 - `createdAt`
 - `updatedAt`
@@ -149,9 +145,8 @@ Errors always look like `{ "error": { "message": string } }`, with status codes 
   - `search`: case-insensitive match on title, description or venue
   - `category`, `city`, `format`
   - `minPrice`, `maxPrice`
-  - `dateFrom`, `dateTo` (YYYY-MM-DD)
   - `available=true`: only events with seats left and in the future
-  - `sort`: `startsAt`, `price` or `title` (default `startsAt`)
+  - `sort`: `startsAt` or `price` (default `startsAt`)
   - `order`: `asc` or `desc` (default `asc`)
   - `page` (default 1), `pageSize` (default 12, max 48)
   - The response is `{ items, total, page, pageSize, totalPages }`.
@@ -162,15 +157,14 @@ Errors always look like `{ "error": { "message": string } }`, with status codes 
 **Registrations** (auth; the user only sees and changes their own; another user's id returns 404)
 
 - `GET /registrations` → the user's registrations with the event included, newest first.
-- `GET /registrations/:id`
-- `POST /registrations` with `{ eventId, tickets, attendeeName, note? }` (the business operation)
+- `POST /registrations` with `{ eventId, tickets, note? }` (the business operation)
   - Runs in one Prisma transaction:
     - The event must exist and must not have started.
     - `seatsLeft >= tickets`, otherwise 409 "Not enough seats".
     - No existing registration for this user and event, otherwise 409.
     - Create the registration and increment `event.seatsTaken` by `tickets`.
   - Returns 201 with the registration plus the updated event.
-- `PATCH /registrations/:id` with `{ tickets?, attendeeName?, note? }`
+- `PATCH /registrations/:id` with `{ tickets?, note? }`
   - Runs in a transaction.
   - If `tickets` changes, adjust `seatsTaken` by the difference and check seats.
   - Not allowed if the event has started.
@@ -188,14 +182,10 @@ Errors always look like `{ "error": { "message": string } }`, with status codes 
 - `GET /stats` returns:
   - `totalEvents`
   - `upcomingEvents`
-  - `avgPrice`
-  - `fillRate` (total seatsTaken / total capacity, as a %)
-  - `myRegistrations`
   - `myTickets`
   - `mySpent` (tickets × price)
   - `byCategory: [{ category, count }]`
   - `byCity: [{ city, count }]`
-  - `myByCategory: [{ category, tickets }]`
 
 ## Frontend (`client/`)
 
@@ -205,9 +195,9 @@ Errors always look like `{ "error": { "message": string } }`, with status codes 
 - React Router (`createBrowserRouter`)
 - React Context for global state
 - `vite-plugin-pwa`, with `@vite-pwa/assets-generator` for the icons
-- Plain CSS: one global stylesheet with CSS variables, plus one CSS file per component or page in `src/styles/`
+- Tailwind CSS, using the same version and setup as the design reference project (see "Design reference" below)
 
-No UI kit and no chart library. Draw the bars with CSS.
+No UI kit and no chart library. Draw the bars with Tailwind.
 
 ### Env
 
@@ -233,7 +223,7 @@ client/src/
 │   └── statsService.ts
 ├── context/
 │   ├── AuthContext.tsx       user, token, status ('loading' | 'authenticated' | 'guest'), error, login, signup, logout
-│   └── FavoritesContext.tsx  favorite ids + toggle; guests → storage.ts, users → API; on login, upload guest favorites, then clear local
+│   └── FavoritesContext.tsx  favorite ids + toggle; guests → storage.ts, users → API
 ├── hooks/
 │   ├── useDebounce.ts
 │   ├── useFetch.ts           generic { data, loading, error, reload }; aborts the previous request; ignores stale responses; refetches only when the key changes
@@ -248,7 +238,7 @@ client/src/
 │   ├── RegistrationForm.tsx (used for both create and edit), FormField.tsx, Button.tsx
 │   └── Loader.tsx, ErrorMessage.tsx (shows OfflinePage content when offline), EmptyState.tsx, StatCard.tsx, BarChart.tsx
 ├── pages/   one file per page (see routes)
-└── styles/
+└── styles/index.css   Tailwind entry, theme tokens and a few shared @layer component classes (btn, card, input, badge)
 ```
 
 Components only render and handle user input. All fetching, caching, localStorage and business logic live in services and hooks.
@@ -257,21 +247,21 @@ Components only render and handle user input. All fetching, caching, localStorag
 
 Nested under the shared `Layout`:
 
-- `/` **Home**: hero, a short intro, 6 upcoming events, links
+- `/` **Home**: a short intro and a link to the events
 - `/about` **About**
 - `/login` **Login**: redirects back to the page the user came from
 - `/signup` **Signup**
   - Fields: name, email, password, confirm password.
-  - Live validation of all the rules.
+  - Validate all the rules on submit and show the error messages.
 - `/events` **Events List**
   - Search with 400 ms debounce.
-  - Filters: category, city, format, min/max price, date from/to, only available.
+  - 5 filters: category, city, format, price range (min/max), only available.
   - Sort select and order.
   - Page size select (6, 12, 24).
   - Pagination.
   - Everything is synced with the URL.
 - `/events/:id` **Event Details**
-  - Shows image, title, description, category, city, venue, format, date and time, duration, price, age limit, organizer, seats left / capacity, and a "Sold out" badge.
+  - Shows image, title, description, category, city, venue, format, date and time, price, seats left / capacity, and a "Sold out" badge.
   - Favorite button.
   - Registration form for logged-in users (or a login link for guests). After registering, the seats left update on screen.
   - Shows a 404 message for an invalid id.
@@ -280,29 +270,27 @@ Nested under the shared `Layout`:
 Protected routes (`ProtectedRoute`, which redirects to `/login`):
 
 - `/dashboard` **Dashboard**
-  - Stat cards from `/stats`.
+  - 4 stat cards from `/stats`.
   - Bar charts by category and by city. Clicking a bar navigates to `/events?category=…` or `/events?city=…`.
-  - "My tickets by category" chart.
 - `/registrations` **Registrations** (secondary entity management)
   - List of my registrations with the event, tickets, and total price.
-  - Create: a form with a select of upcoming available events.
-  - Edit: tickets, attendee name, note.
+  - Create happens on Event Details; this page links to `/events`.
+  - Edit: tickets, note.
   - Delete: with a confirmation step in the UI.
   - Shows validation, loading, error and success feedback.
 - `/profile` **Profile**
   - Account info (name, email, member since).
-  - My stats.
   - Favorites list with remove.
   - Recent registrations.
 - `*` **NotFound**
 
-Lazy load (React.lazy + Suspense with Loader) at least these pages: Dashboard, Registrations, Profile, EventDetails, About.
+Lazy load (React.lazy + Suspense with Loader) exactly these 3 pages: Dashboard, Registrations, Profile.
 
 ### PWA
 
 `vite-plugin-pwa` with `registerType: 'autoUpdate'`:
 
-- Manifest: name "EventHub", short_name, theme/background colors, `display: 'standalone'`, and icons generated from `public/logo.svg` (192, 512, maskable).
+- Manifest: name "EventHub", short_name, theme/background colors, `display: 'standalone'`, and icons generated from `public/logo.svg` (192 and 512).
 - Workbox precaches the app shell and static assets. `navigateFallback: '/index.html'`.
 - Runtime caching:
   - API `GET /events` and `/events/:id`: NetworkFirst, cache `api-events`.
@@ -312,10 +300,21 @@ Lazy load (React.lazy + Suspense with Loader) at least these pages: Dashboard, R
   - When a request fails while offline and nothing is cached, show the dedicated Offline page (`/offline` route; ErrorMessage renders it too).
   - Previously viewed events and details still load offline.
 
+### Design reference
+
+Copy the visual style from `C:\Users\Daniyar\Desktop\projects\gin-test\frontend`. Read that project first (Tailwind setup and config, global CSS, theme or color tokens, fonts, and a few components) and reuse:
+
+- the color palette, including dark mode if it has one
+- fonts, radius, shadows and spacing
+- the Tailwind version and config style
+- how its buttons, inputs, cards and layout look
+
+Only copy styles and design tokens. Don't copy its code, components or logic.
+
 ### UI
 
 - Clean, modern, consistent look.
-- Responsive: the events grid is 1, 2 or 3 columns; the header nav collapses into a menu on mobile.
+- Responsive: the events grid is 1, 2 or 3 columns; the header nav wraps on mobile.
 - Accessible forms: labels, `aria-invalid`, error text.
 - No broken links or dead buttons.
 
