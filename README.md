@@ -2,8 +2,8 @@
 
 EventHub is an event discovery and registration app for Kazakhstan. Users browse 120 events (concerts, conferences, workshops, sport, theatre, festivals, meetups and exhibitions) in six cities. They can search, filter and sort events, save favorites, register for events with limited seats, manage their registrations, and see statistics on a dashboard. The app is an installable PWA that keeps working offline for events the user has already viewed.
 
-- **Live app:** `https://<eventhub-client>.vercel.app` (placeholder)
-- **Live API:** `https://<eventhub-api>.vercel.app/api` (placeholder)
+- **Live app:** https://eventhub-one-smoky.vercel.app
+- **Live API:** https://eventhub-api-three.vercel.app/api (health check: https://eventhub-api-three.vercel.app/api/health)
 
 ## Features
 
@@ -270,10 +270,10 @@ Deleting a user or an event also deletes their registrations and favorites.
 ## Deployment
 
 - **Database:** Neon project `eventhub`. Run `npm run db:deploy` from `server/` with the Neon connection strings.
-- **API:** Vercel project `eventhub-api` from `server/` (Express zero-config). Env: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CLIENT_URL`.
-- **Client:** Vercel project `eventhub` from `client/`. Env: `VITE_API_URL=https://<eventhub-api domain>/api`. `client/vercel.json` rewrites every route to `/index.html`, so deep links work.
+- **API:** Vercel project `eventhub-api` from `server/` (Express zero-config, region `fra1` next to the database). Env: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CLIENT_URL`.
+- **Client:** Vercel project `eventhub` from `client/`. Env: `VITE_API_URL=https://eventhub-api-three.vercel.app/api`. `client/vercel.json` rewrites every route to `/index.html`, so deep links work.
 
 | | URL |
 | --- | --- |
-| Client | `https://<eventhub-client>.vercel.app` (placeholder) |
-| API | `https://<eventhub-api>.vercel.app/api` (placeholder) |
+| Client | https://eventhub-one-smoky.vercel.app |
+| API | https://eventhub-api-three.vercel.app/api |
