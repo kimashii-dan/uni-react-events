@@ -38,10 +38,6 @@ router.get('/', async (req, res) => {
   res.json(items.map(format));
 });
 
-router.get('/:id', async (req, res) => {
-  res.json(format(await findOwn(prisma, req.params.id, req.userId)));
-});
-
 router.post('/', async (req, res) => {
   const data = createRegistrationSchema.parse(req.body);
   const registration = await prisma.$transaction(async (tx) => {

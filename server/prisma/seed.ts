@@ -48,12 +48,9 @@ function buildEvent(i: number): Prisma.EventCreateManyInput {
     venue: format === 'online' ? 'Online' : faker.helpers.arrayElement(venues[city]),
     format,
     startsAt: date,
-    durationHours: faker.number.int({ min: 1, max: 8 }),
     price: faker.helpers.arrayElement([0, 0, 2000, 3500, 5000, 7500, 10000, 15000, 25000, 40000]),
     capacity,
     seatsTaken,
-    ageLimit: faker.helpers.arrayElement([0, 12, 16, 18]),
-    organizer: faker.company.name(),
     imageUrl: '',
   };
 }

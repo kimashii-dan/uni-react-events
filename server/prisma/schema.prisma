@@ -52,12 +52,9 @@ model Event {
   venue         String
   format        Format
   startsAt      DateTime
-  durationHours Int
   price         Int
   capacity      Int
   seatsTaken    Int            @default(0)
-  ageLimit      Int
-  organizer     String
   imageUrl      String
   createdAt     DateTime       @default(now())
   registrations Registration[]
@@ -73,7 +70,6 @@ model Registration {
   userId       String
   eventId      String
   tickets      Int
-  attendeeName String
   note         String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

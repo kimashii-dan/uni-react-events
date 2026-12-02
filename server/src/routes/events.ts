@@ -17,10 +17,6 @@ router.get('/', async (req, res) => {
     city: q.city,
     format: q.format,
     price: { gte: q.minPrice, lte: q.maxPrice },
-    startsAt: {
-      gte: q.dateFrom ? new Date(q.dateFrom) : undefined,
-      lt: q.dateTo ? new Date(Date.parse(q.dateTo) + 24 * 60 * 60 * 1000) : undefined,
-    },
   };
   if (q.search) {
     where.OR = (['title', 'description', 'venue'] as const).map((field) => ({
