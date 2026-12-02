@@ -74,3 +74,9 @@ export function parseQuery(params: URLSearchParams): EventQuery {
     pageSize: PAGE_SIZES.includes(pageSize) ? pageSize : DEFAULT_QUERY.pageSize,
   };
 }
+
+const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+export function formatDate(iso: string) {
+  return dayFormat.format(new Date(iso));
+}
